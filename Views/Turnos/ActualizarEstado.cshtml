@@ -1,0 +1,102 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Turno
+
+@{
+    ViewData["Title"] = "Actualizar Estado del Turno";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-arrow-repeat"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-calendar-event"></i> Turno #@Model.CodigoTurno</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Cliente:</dt>
+                        <dd class="col-sm-7">@Model.Cliente.NombreCompleto</dd>
+
+                        <dt class="col-sm-5">Vehículo:</dt>
+                        <dd class="col-sm-7">@Model.Vehiculo.Placa</dd>
+
+                        <dt class="col-sm-5">Servicio:</dt>
+                        <dd class="col-sm-7">@Model.Servicio.TipoServicio.Nombre</dd>
+
+                        <dt class="col-sm-5">Empleado:</dt>
+                        <dd class="col-sm-7">
+                            @if (Model.Empleado != null)
+                            {
+                                <span>@Model.Empleado.NombreEmpleado</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin asignar</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-5">Estado Actual:</dt>
+                        <dd class="col-sm-7">
+                            <span class="badge bg-warning text-dark">@Model.EstadoTurno</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5><i class="bi bi-arrow-repeat"></i> Cambiar Estado</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="ActualizarEstado" asp-route-id="@Model.CodigoTurno" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="nuevoEstado" class="form-label">Seleccione el nuevo estado *</label>
+                            <select name="nuevoEstado" id="nuevoEstado" class="form-select" required>
+                                <option value="">-- Seleccione --</option>
+                                @if (Model.EstadoTurno == "Pendiente")
+                                {
+                                    <option value="En proceso">En proceso</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                }
+                                @if (Model.EstadoTurno == "En proceso")
+                                {
+                                    <option value="Finalizado">Finalizado</option>
+                                    <option value="Cancelado">Cancelado</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> <strong>Nota:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Los cambios se registrarán en el historial</li>
+                                <li>El estado debe seguir la secuencia lógica</li>
+                                <li>No se puede revertir un estado "Finalizado"</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="bi bi-check-circle"></i> Confirmar Cambio
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

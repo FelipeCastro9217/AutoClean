@@ -1,0 +1,200 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Cliente
+
+@{
+    ViewData["Title"] = "Historial del Cliente";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-clock-history"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-person-circle"></i> Información del Cliente</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-4">Cliente:</dt>
+                                <dd class="col-sm-8"><strong>@Model.NombreCompleto</strong></dd>
+
+                                <dt class="col-sm-4">Email:</dt>
+                                <dd class="col-sm-8">@Model.Email</dd>
+
+                                <dt class="col-sm-4">Teléfono:</dt>
+                                <dd class="col-sm-8">@Model.Telefono</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-sm-5">Fecha Registro:</dt>
+                                <dd class="col-sm-7">@Model.FechaRegistro.ToString("dd/MM/yyyy")</dd>
+
+                                <dt class="col-sm-5">Total Turnos:</dt>
+                                <dd class="col-sm-7">
+                                    <span class="badge bg-info">@(Model.Turnos?.Count ?? 0)</span>
+                                </dd>
+
+                                <dt class="col-sm-5">Clasificación:</dt>
+                                <dd class="col-sm-7">
+                                    @if (Model.Clasificacion != null)
+                                    {
+                                        <span class="badge bg-success">@Model.Clasificacion.Categoria</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Sin clasificar</span>
+                                    }
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-calendar-check"></i> Historial de Turnos y Servicios</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Turnos != null && Model.Turnos.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>ID Turno</th>
+                                        <th>Fecha</th>
+                                        <th>Hora</th>
+                                        <th>Vehículo</th>
+                                        <th>Servicio</th>
+                                        <th>Empleado</th>
+                                        <th>Estado</th>
+                                        <th>Precio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var turno in Model.Turnos.OrderByDescending(t => t.FechaTurno))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a asp-controller="Turnos" asp-action="Details" asp-route-id="@turno.CodigoTurno">
+                                                    #@turno.CodigoTurno
+                                                </a>
+                                            </td>
+                                            <td>@turno.FechaTurno.ToString("dd/MM/yyyy")</td>
+                                            <td>@turno.HoraTurno</td>
+                                            <td>
+                                                @turno.Vehiculo?.Placa<br />
+                                                <small class="text-muted">@turno.Vehiculo?.Marca @turno.Vehiculo?.Modelo</small>
+                                            </td>
+                                            <td>@turno.Servicio?.TipoServicio?.Nombre</td>
+                                            <td>
+                                                @if (turno.Empleado != null)
+                                                {
+                                                    <span class="badge bg-info">@turno.Empleado.NombreEmpleado</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @switch (turno.EstadoTurno)
+                                                {
+                                                    case "Pendiente":
+                                                        <span class="badge bg-warning text-dark">@turno.EstadoTurno</span>
+                                                        break;
+                                                    case "En proceso":
+                                                        <span class="badge bg-info">@turno.EstadoTurno</span>
+                                                        break;
+                                                    case "Finalizado":
+                                                        <span class="badge bg-success">@turno.EstadoTurno</span>
+                                                        break;
+                                                    case "Cancelado":
+                                                        <span class="badge bg-danger">@turno.EstadoTurno</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (turno.Servicio?.TipoServicio?.Precio != null)
+                                                {
+                                                    <strong>$@turno.Servicio.TipoServicio.Precio.ToString("N0")</strong>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr>
+                                        <td colspan="7" class="text-end"><strong>Total de turnos:</strong></td>
+                                        <td><span class="badge bg-primary fs-6">@Model.Turnos.Count()</span></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="text-success">@Model.Turnos.Count(t => t.EstadoTurno == "Finalizado")</h5>
+                                        <p class="text-muted mb-0">Finalizados</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="text-warning">@Model.Turnos.Count(t => t.EstadoTurno == "Pendiente")</h5>
+                                        <p class="text-muted mb-0">Pendientes</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card text-center">
+                                    <div class="card-body">
+                                        <h5 class="text-danger">@Model.Turnos.Count(t => t.EstadoTurno == "Cancelado")</h5>
+                                        <p class="text-muted mb-0">Cancelados</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle"></i>
+                            Este cliente no tiene turnos registrados aún.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="Details" asp-route-id="@Model.IdCliente" class="btn btn-info">
+            <i class="bi bi-eye"></i> Ver Detalles Completos
+        </a>
+        <a asp-action="Index" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver al Listado
+        </a>
+    </div>
+</div>

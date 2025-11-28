@@ -1,0 +1,78 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Servicio
+
+@{
+    ViewData["Title"] = "Registrar Servicio";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-plus-circle"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-10">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IdCliente" class="form-label">Cliente *</label>
+                        <select asp-for="IdCliente" class="form-select" asp-items="ViewBag.Clientes">
+                            <option value="">Seleccione un cliente</option>
+                        </select>
+                        <span asp-validation-for="IdCliente" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IdVehiculo" class="form-label">Vehículo *</label>
+                        <select asp-for="IdVehiculo" class="form-select" asp-items="ViewBag.Vehiculos">
+                            <option value="">Seleccione un vehículo</option>
+                        </select>
+                        <span asp-validation-for="IdVehiculo" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IdTipoServicio" class="form-label">Tipo de Servicio *</label>
+                        <select asp-for="IdTipoServicio" class="form-select" asp-items="ViewBag.TiposServicio">
+                            <option value="">Seleccione un tipo</option>
+                        </select>
+                        <span asp-validation-for="IdTipoServicio" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IdEmpleado" class="form-label">Empleado (opcional)</label>
+                        <select asp-for="IdEmpleado" class="form-select" asp-items="ViewBag.Empleados">
+                            <option value="">Sin asignar</option>
+                        </select>
+                        <span asp-validation-for="IdEmpleado" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> El servicio se registrará con estado "Pendiente" y fecha actual
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-save"></i> Registrar Servicio
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-arrow-left"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

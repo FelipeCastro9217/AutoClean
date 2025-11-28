@@ -1,0 +1,196 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Servicio
+
+@{
+    ViewData["Title"] = "Detalles del Servicio";
+    var historial = ViewBag.Historial as IEnumerable<AutoClean.Core.Models.HistorialServicio>;
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-gear"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-info-circle"></i> Información del Servicio #@Model.IdServicio</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Fecha de Servicio:</dt>
+                        <dd class="col-sm-9">@Model.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-3">Cliente:</dt>
+                        <dd class="col-sm-9">
+                            <strong>@Model.Cliente.NombreCompleto</strong><br />
+                            <small class="text-muted">
+                                <i class="bi bi-telephone"></i> @Model.Cliente.Telefono |
+                                <i class="bi bi-envelope"></i> @Model.Cliente.Email
+                            </small>
+                        </dd>
+
+                        <dt class="col-sm-3">Vehículo:</dt>
+                        <dd class="col-sm-9">
+                            <strong>@Model.Vehiculo.Placa</strong> - @Model.Vehiculo.Marca @Model.Vehiculo.Modelo<br />
+                            <small class="text-muted">Color: @Model.Vehiculo.Color | Tipo: @Model.Vehiculo.Tipo</small>
+                        </dd>
+
+                        <dt class="col-sm-3">Tipo de Servicio:</dt>
+                        <dd class="col-sm-9">
+                            <strong>@Model.TipoServicio.Nombre</strong><br />
+                            <small class="text-muted">
+                                @Model.TipoServicio.Descripcion<br />
+                                Precio: <strong>$@Model.TipoServicio.Precio.ToString("N0")</strong>
+                            </small>
+                        </dd>
+
+                        <dt class="col-sm-3">Empleado Asignado:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.Empleado != null)
+                            {
+                                <span class="badge bg-success">@Model.Empleado.NombreEmpleado</span>
+                            
+                                <br />
+                                <small class="text-muted">@Model.Empleado.RolEmpleado</small>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Sin asignar</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Estado:</dt>
+                        <dd class="col-sm-9">
+                            @switch (Model.Estado)
+                            {
+                                case "Pendiente":
+                                    <span class="badge bg-warning text-dark fs-6">@Model.Estado</span>
+                                    break;
+                                case "En proceso":
+                                    <span class="badge bg-info fs-6">@Model.Estado</span>
+                                    break;
+                                case "Finalizado":
+                                    <span class="badge bg-success fs-6">@Model.Estado</span>
+                                    break;
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+
+            @if (Model.Observaciones != null && Model.Observaciones.Any())
+            {
+                <div class="card mb-3">
+                    <div class="card-header bg-warning">
+                        <h5><i class="bi bi-chat-left-text"></i> Observaciones (@Model.Observaciones.Count())</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group">
+                            @foreach (var obs in Model.Observaciones.OrderByDescending(o => o.FechaRegistro))
+                            {
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <i class="bi bi-chat-dots"></i>
+                                            <strong>@obs.Descripcion</strong>
+                                            @if (!string.IsNullOrEmpty(obs.UsuarioRegistro))
+                                            {
+                                                <br />
+                                    
+                                                <small class="text-muted">Por: @obs.UsuarioRegistro</small>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@obs.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            @if (Model.Resultados != null && Model.Resultados.Any())
+            {
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="bi bi-check-square"></i> Resultados del Servicio</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var resultado in Model.Resultados.OrderByDescending(r => r.FechaRegistro))
+                        {
+                            <div class="alert alert-success">
+                                <strong><i class="bi bi-check-circle"></i> @resultado.Descripcion</strong>
+                                <br />
+                                <small class="text-muted">Registrado: @resultado.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-list-check"></i> Acciones</h5>
+                </div>
+                <div class="card-body d-grid gap-2">
+                    @if (Model.Estado != "Finalizado")
+                    {
+                        <a asp-action="AsignarTipo" asp-route-id="@Model.IdServicio" class="btn btn-primary">
+                            <i class="bi bi-tag"></i> Asignar Tipo
+                        </a>
+                        <a asp-action="AnadirObservacion" asp-route-id="@Model.IdServicio" class="btn btn-warning">
+                            <i class="bi bi-chat-left-text"></i> Añadir Observación
+                        </a>
+                        <a asp-action="GuardarResultado" asp-route-id="@Model.IdServicio" class="btn btn-success">
+                            <i class="bi bi-check-square"></i> Guardar Resultado
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="alert alert-success mb-0">
+                            <i class="bi bi-check-circle"></i> Servicio Completado
+                        </div>
+                    }
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver al Listado
+                    </a>
+                </div>
+            </div>
+
+            @if (historial != null && historial.Any())
+            {
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="bi bi-clock-history"></i> Historial</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            @foreach (var hist in historial.Take(5))
+                            {
+                                <li class="list-group-item px-0">
+                                    <small>
+                                        <i class="bi bi-dot"></i> <strong>@hist.Accion</strong><br />
+                                        <span class="text-muted">@hist.Fecha.ToString("dd/MM HH:mm")</span>
+                                        @if (!string.IsNullOrEmpty(hist.UsuarioRegistro))
+                                        {
+                                            <br />
+                                
+                                            <span class="text-muted">@hist.UsuarioRegistro</span>
+                                        }
+                                    </small>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

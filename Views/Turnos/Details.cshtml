@@ -1,0 +1,159 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Turno
+
+@{
+    ViewData["Title"] = "Detalles del Turno";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-calendar-event"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-3">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-info-circle"></i> Información del Turno #@Model.CodigoTurno</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-3">Cliente:</dt>
+                        <dd class="col-sm-9">@Model.Cliente.NombreCompleto</dd>
+
+                        <dt class="col-sm-3">Teléfono:</dt>
+                        <dd class="col-sm-9">@Model.Cliente.Telefono</dd>
+
+                        <dt class="col-sm-3">Vehículo:</dt>
+                        <dd class="col-sm-9">
+                            <strong>@Model.Vehiculo.Placa</strong> - @Model.Vehiculo.Marca @Model.Vehiculo.Modelo<br />
+                            <small class="text-muted">Color: @Model.Vehiculo.Color | Tipo: @Model.Vehiculo.Tipo</small>
+                        </dd>
+
+                        <dt class="col-sm-3">Servicio:</dt>
+                        <dd class="col-sm-9">
+                            @Model.Servicio.TipoServicio.Nombre<br />
+                            <small class="text-muted">Precio: $@Model.Servicio.TipoServicio.Precio.ToString("N0")</small>
+                        </dd>
+
+                        <dt class="col-sm-3">Fecha y Hora:</dt>
+                        <dd class="col-sm-9">
+                            <strong>@Model.FechaTurno.ToString("dd/MM/yyyy")</strong> a las <strong>@Model.HoraTurno</strong>
+                        </dd>
+
+                        <dt class="col-sm-3">Empleado:</dt>
+                        <dd class="col-sm-9">
+                            @if (Model.Empleado != null)
+                            {
+                                <span class="badge bg-success">@Model.Empleado.NombreEmpleado</span>
+                            
+                                <br />
+                                <small class="text-muted">@Model.Empleado.RolEmpleado</small>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Sin asignar</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Estado:</dt>
+                        <dd class="col-sm-9">
+                            @switch (Model.EstadoTurno)
+                            {
+                                case "Pendiente":
+                                    <span class="badge bg-warning text-dark fs-6">@Model.EstadoTurno</span>
+                                    break;
+                                case "En proceso":
+                                    <span class="badge bg-info fs-6">@Model.EstadoTurno</span>
+                                    break;
+                                case "Finalizado":
+                                    <span class="badge bg-success fs-6">@Model.EstadoTurno</span>
+                                    break;
+                                case "Cancelado":
+                                    <span class="badge bg-danger fs-6">@Model.EstadoTurno</span>
+                                    break;
+                            }
+                        </dd>
+
+                        <dt class="col-sm-3">Fecha de Registro:</dt>
+                        <dd class="col-sm-9">@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-list-check"></i> Acciones</h5>
+                </div>
+                <div class="card-body d-grid gap-2">
+                    @if (Model.CodigoEmpleado == null && Model.EstadoTurno == "Pendiente")
+                    {
+                        <a asp-action="AsignarEmpleado" asp-route-id="@Model.CodigoTurno" class="btn btn-primary">
+                            <i class="bi bi-person-plus"></i> Asignar Empleado
+                        </a>
+                    }
+
+                    @if (Model.EstadoTurno != "Cancelado" && Model.EstadoTurno != "Finalizado")
+                    {
+                        <a asp-action="ActualizarEstado" asp-route-id="@Model.CodigoTurno" class="btn btn-warning">
+                            <i class="bi bi-arrow-repeat"></i> Actualizar Estado
+                        </a>
+                    }
+
+                    @if (Model.EstadoTurno != "Cancelado" && Model.EstadoTurno != "Finalizado")
+                    {
+                        <form asp-action="Cancelar" asp-route-id="@Model.CodigoTurno" method="post" onsubmit="return confirm('¿Está seguro de cancelar este turno?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-danger w-100">
+                                <i class="bi bi-x-circle"></i> Cancelar Turno
+                            </button>
+                        </form>
+                    }
+
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver al Listado
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.HistorialServicios != null && Model.HistorialServicios.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5><i class="bi bi-clock-history"></i> Historial de Cambios</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group">
+                            @foreach (var hist in Model.HistorialServicios.OrderByDescending(h => h.Fecha))
+                            {
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <i class="bi bi-dot"></i> <strong>@hist.Accion</strong>
+                                            @if (!string.IsNullOrEmpty(hist.UsuarioRegistro))
+                                            {
+                                                <br />
+                                    
+                                                <small class="text-muted">Por: @hist.UsuarioRegistro</small>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@hist.Fecha.ToString("dd/MM/yyyy HH:mm")</small>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

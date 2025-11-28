@@ -1,0 +1,112 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.ClasificacionCliente
+
+@{
+    ViewData["Title"] = "Clasificar Cliente";
+    var cliente = ViewBag.Cliente as AutoClean.Core.Models.Cliente;
+    var sugerencia = ViewBag.Sugerencia as string;
+    var cantidadServicios = ViewBag.CantidadServicios as int? ?? 0;
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-star"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-person"></i> Información del Cliente</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-5">Cliente:</dt>
+                        <dd class="col-sm-7">@cliente.NombreCompleto</dd>
+
+                        <dt class="col-sm-5">Servicios realizados:</dt>
+                        <dd class="col-sm-7"><span class="badge bg-primary">@cantidadServicios</span></dd>
+
+                        <dt class="col-sm-5">Clasificación actual:</dt>
+                        <dd class="col-sm-7">
+                            @if (cliente.Clasificacion != null)
+                            {
+                                <span class="badge bg-success">@cliente.Clasificacion.Categoria</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Sin clasificar</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-5">Sugerencia automática:</dt>
+                        <dd class="col-sm-7"><span class="badge bg-warning text-dark">@sugerencia</span></dd>
+                    </dl>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-lightbulb"></i> <strong>Sugerencia basada en:</strong>
+                        <ul class="mt-2 mb-0">
+                            <li><strong>0 servicios:</strong> Nuevo</li>
+                            <li><strong>1-4 servicios:</strong> Esporádico</li>
+                            <li><strong>5-9 servicios:</strong> Frecuente</li>
+                            <li><strong>10+ servicios:</strong> VIP</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-tag"></i> Asignar Clasificación</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Clasificar" method="post">
+                        <input type="hidden" asp-for="IdCliente" />
+                        <input type="hidden" asp-for="IdClasificacion" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Categoria" class="form-label">Categoría *</label>
+                            <select asp-for="Categoria" class="form-select" required>
+                                <option value="">Seleccione una categoría</option>
+                                <option value="Nuevo">Nuevo</option>
+                                <option value="Esporádico">Esporádico</option>
+                                <option value="Frecuente">Frecuente</option>
+                                <option value="VIP">VIP</option>
+                            </select>
+                            <span asp-validation-for="Categoria" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Motivo" class="form-label">Motivo *</label>
+                            <textarea asp-for="Motivo" class="form-control" rows="3"
+                                      placeholder="Indique la razón de esta clasificación..."></textarea>
+                            <span asp-validation-for="Motivo" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Guardar Clasificación
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

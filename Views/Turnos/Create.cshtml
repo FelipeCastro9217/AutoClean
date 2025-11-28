@@ -1,0 +1,117 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Turno
+
+@{
+    ViewData["Title"] = "Registrar Turno";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-plus-circle"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-primary text-white">
+                        <h5><i class="bi bi-person"></i> Información del Cliente</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="clienteId" class="form-label">Cliente *</label>
+                            <select name="clienteId" id="clienteId" class="form-select" required>
+                                <option value="">Seleccione un cliente</option>
+                                @foreach (var item in ViewBag.Clientes)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="placaVehiculo" class="form-label">Placa del Vehículo *</label>
+                            <input type="text" name="placaVehiculo" id="placaVehiculo" class="form-control" placeholder="ABC123" required />
+                            <small class="text-muted">El vehículo debe estar registrado previamente</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-success text-white">
+                        <h5><i class="bi bi-gear"></i> Información del Servicio</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="CodigoServicio" class="form-label">Tipo de Servicio *</label>
+                            <select asp-for="CodigoServicio" class="form-select" asp-items="ViewBag.Servicios">
+                                <option value="">Seleccione un servicio</option>
+                            </select>
+                            <span asp-validation-for="CodigoServicio" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="FechaTurno" class="form-label">Fecha del Turno *</label>
+                                <input asp-for="FechaTurno" type="date" class="form-control" min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                                <span asp-validation-for="FechaTurno" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="HoraTurno" class="form-label">Hora del Turno *</label>
+                                <input asp-for="HoraTurno" type="time" class="form-control" />
+                                <span asp-validation-for="HoraTurno" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CodigoEmpleado" class="form-label">Empleado (opcional)</label>
+                            <select asp-for="CodigoEmpleado" class="form-select" asp-items="ViewBag.Empleados">
+                                <option value="">Sin asignar - Se asignará después</option>
+                            </select>
+                            <span asp-validation-for="CodigoEmpleado" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="bi bi-save"></i> Registrar Turno
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-arrow-left"></i> Cancelar
+                    </a>
+                </div>
+            </form>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-info-circle"></i> Información</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Reglas para registrar turno:</h6>
+                    <ul class="small">
+                        <li>Todos los campos marcados con * son obligatorios</li>
+                        <li>El cliente debe estar registrado previamente</li>
+                        <li>El vehículo debe existir en el sistema</li>
+                        <li>No se puede registrar un turno duplicado</li>
+                        <li>Si asigna empleado, este no debe estar ocupado en ese horario</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

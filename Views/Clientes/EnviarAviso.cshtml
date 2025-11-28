@@ -1,0 +1,151 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.NotificacionCliente
+
+@{
+    ViewData["Title"] = "Enviar Aviso";
+    var cliente = ViewBag.Cliente as AutoClean.Core.Models.Cliente;
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-bell"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-person-circle"></i> Destinatario</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Cliente:</dt>
+                        <dd class="col-sm-8"><strong>@cliente.NombreCompleto</strong></dd>
+
+                        <dt class="col-sm-4">Email:</dt>
+                        <dd class="col-sm-8">@cliente.Email</dd>
+
+                        <dt class="col-sm-4">Teléfono:</dt>
+                        <dd class="col-sm-8">@cliente.Telefono</dd>
+
+                        <dt class="col-sm-4">ID Cliente:</dt>
+                        <dd class="col-sm-8">@cliente.IdCliente</dd>
+                    </dl>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="bi bi-info-circle"></i>
+                        El aviso se enviará por los canales de contacto registrados.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-chat-left-text"></i> Mensaje del Aviso</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="EnviarAviso" method="post">
+                        <input type="hidden" asp-for="IdCliente" />
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Mensaje" class="form-label">Contenido del Mensaje *</label>
+                            <textarea asp-for="Mensaje" class="form-control" rows="6"
+                                      placeholder="Escriba el mensaje que desea enviar al cliente..."
+                                      maxlength="200" required></textarea>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Máximo 200 caracteres
+                            </div>
+                            <span asp-validation-for="Mensaje" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <strong><i class="bi bi-exclamation-triangle"></i> Ejemplos de mensajes:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>"Su turno está programado para mañana a las 10:00 AM"</li>
+                                <li>"Su vehículo está listo para recoger"</li>
+                                <li>"Promoción especial: 20% de descuento este fin de semana"</li>
+                                <li>"Recordatorio: Tiene un turno pendiente"</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-send"></i> Enviar Aviso
+                            </button>
+                            <a asp-action="Details" asp-route-id="@cliente.IdCliente" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5><i class="bi bi-clock-history"></i> Historial de Avisos Enviados</h5>
+                </div>
+                <div class="card-body">
+                    @if (cliente.Notificaciones != null && cliente.Notificaciones.Any())
+                    {
+                        <ul class="list-group">
+                            @foreach (var notif in cliente.Notificaciones.OrderByDescending(n => n.FechaEnvio).Take(5))
+                            {
+                                <li class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <i class="bi bi-chat-left-dots"></i>
+                                            <strong>@notif.Mensaje</strong>
+                                            <br />
+                                            <small class="text-muted">
+                                                Estado:
+                                                @switch (notif.Estado)
+                                                {
+                                                    case "Enviada":
+                                                        <span class="badge bg-success">@notif.Estado</span>
+                                                        break;
+                                                    case "Vista":
+                                                        <span class="badge bg-info">@notif.Estado</span>
+                                                        break;
+                                                    case "Pendiente":
+                                                        <span class="badge bg-warning text-dark">@notif.Estado</span>
+                                                        break;
+                                                }
+                                            </small>
+                                        </div>
+                                        <small class="text-muted">
+                                            @notif.FechaEnvio.ToString("dd/MM/yyyy HH:mm")
+                                        </small>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center mb-0">
+                            <i class="bi bi-inbox"></i> No hay avisos enviados anteriormente
+                        </p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

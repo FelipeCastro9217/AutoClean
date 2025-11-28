@@ -1,0 +1,136 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Observacion
+
+@{
+    ViewData["Title"] = "Añadir Observación";
+    var servicio = ViewBag.Servicio as AutoClean.Core.Models.Servicio;
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-chat-left-text"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-gear"></i> Servicio #@servicio.IdServicio</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Cliente:</dt>
+                        <dd class="col-sm-8">@servicio.Cliente?.NombreCompleto</dd>
+
+                        <dt class="col-sm-4">Vehículo:</dt>
+                        <dd class="col-sm-8">
+                            @servicio.Vehiculo?.Placa<br />
+                            <small class="text-muted">@servicio.Vehiculo?.Marca @servicio.Vehiculo?.Modelo</small>
+                        </dd>
+
+                        <dt class="col-sm-4">Tipo Servicio:</dt>
+                        <dd class="col-sm-8">@servicio.TipoServicio?.Nombre</dd>
+
+                        <dt class="col-sm-4">Estado:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info">@servicio.Estado</span>
+                        </dd>
+
+                        <dt class="col-sm-4">Observaciones actuales:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-primary">@(servicio.Observaciones?.Count ?? 0)</span>
+                        </dd>
+                    </dl>
+
+                    @if (servicio.Observaciones != null && servicio.Observaciones.Any())
+                    {
+                        <hr />
+                        <h6>Observaciones Previas:</h6>
+                        <ul class="list-group list-group-flush">
+                            @foreach (var obs in servicio.Observaciones.OrderByDescending(o => o.FechaRegistro).Take(3))
+                            {
+                                <li class="list-group-item px-0">
+                                    <small>
+                                        <i class="bi bi-chat-dots"></i> @obs.Descripcion<br />
+                                        <span class="text-muted">@obs.FechaRegistro.ToString("dd/MM HH:mm")</span>
+                                    </small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h5><i class="bi bi-pencil-square"></i> Nueva Observación</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AnadirObservacion" method="post">
+                        <input type="hidden" asp-for="IdServicio" />
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descripcion" class="form-label">Descripción de la Observación *</label>
+                            <textarea asp-for="Descripcion" class="form-control" rows="6"
+                                      placeholder="Escriba aquí cualquier detalle importante sobre el servicio..."
+                                      maxlength="150" required></textarea>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Máximo 150 caracteres
+                            </div>
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong><i class="bi bi-lightbulb"></i> Ejemplos de observaciones:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>"Vehículo con rayones en puerta lateral derecha"</li>
+                                <li>"Cliente solicita especial atención en tapicería"</li>
+                                <li>"Motor muy sucio, requiere tiempo adicional"</li>
+                                <li>"Pintura en excelente estado"</li>
+                                <li>"Llantas con exceso de barro"</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="bi bi-save"></i> Guardar Observación
+                            </button>
+                            <a asp-action="Details" asp-route-id="@servicio.IdServicio" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle"></i> <strong>Importante:</strong>
+                Las observaciones ayudan a:
+                <ul class="mb-0">
+                    <li>Documentar el estado del vehículo al ingresar</li>
+                    <li>Registrar solicitudes especiales del cliente</li>
+                    <li>Comunicar detalles importantes entre empleados</li>
+                    <li>Mantener un historial detallado del servicio</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

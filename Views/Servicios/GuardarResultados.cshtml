@@ -1,0 +1,177 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Resultado
+
+@{
+    ViewData["Title"] = "Guardar Resultado del Servicio";
+    var servicio = ViewBag.Servicio as AutoClean.Core.Models.Servicio;
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-check-square"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-info-circle"></i> Información del Servicio</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Servicio #:</dt>
+                        <dd class="col-sm-8">@servicio.IdServicio</dd>
+
+                        <dt class="col-sm-4">Cliente:</dt>
+                        <dd class="col-sm-8"><strong>@servicio.Cliente?.NombreCompleto</strong></dd>
+
+                        <dt class="col-sm-4">Vehículo:</dt>
+                        <dd class="col-sm-8">
+                            @servicio.Vehiculo?.Placa - @servicio.Vehiculo?.Marca @servicio.Vehiculo?.Modelo
+                        </dd>
+
+                        <dt class="col-sm-4">Tipo Servicio:</dt>
+                        <dd class="col-sm-8">
+                            @servicio.TipoServicio?.Nombre<br />
+                            <small class="text-muted">$@servicio.TipoServicio?.Precio.ToString("N0")</small>
+                        </dd>
+
+                        <dt class="col-sm-4">Empleado:</dt>
+                        <dd class="col-sm-8">
+                            @if (servicio.Empleado != null)
+                            {
+                                <span>@servicio.Empleado.NombreEmpleado</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin asignar</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">Fecha Inicio:</dt>
+                        <dd class="col-sm-8">@servicio.Fecha.ToString("dd/MM/yyyy HH:mm")</dd>
+
+                        <dt class="col-sm-4">Estado Actual:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info">@servicio.Estado</span>
+                        </dd>
+                    </dl>
+
+                    @if (servicio.Observaciones != null && servicio.Observaciones.Any())
+                    {
+                        <hr />
+                        <h6><i class="bi bi-chat-left-text"></i> Observaciones del Servicio:</h6>
+                        <ul class="list-unstyled">
+                            @foreach (var obs in servicio.Observaciones)
+                            {
+                                <li class="mb-2">
+                                    <small>
+                                        <i class="bi bi-dot"></i> @obs.Descripcion
+                                    </small>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-file-earmark-check"></i> Registrar Resultado Final</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="GuardarResultado" method="post">
+                        <input type="hidden" asp-for="IdServicio" />
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Atención:</strong> Al guardar el resultado, el servicio se marcará como <strong>"Finalizado"</strong>.
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Descripcion" class="form-label">Descripción del Resultado *</label>
+                            <textarea asp-for="Descripcion" class="form-control" rows="6"
+                                      placeholder="Describa el resultado final del servicio..."
+                                      maxlength="150" required></textarea>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Máximo 150 caracteres
+                            </div>
+                            <span asp-validation-for="Descripcion" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <strong><i class="bi bi-lightbulb"></i> Ejemplos de resultados:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>"Servicio completado satisfactoriamente"</li>
+                                <li>"Lavado completo finalizado sin novedades"</li>
+                                <li>"Vehículo entregado en perfecto estado"</li>
+                                <li>"Encerado aplicado correctamente"</li>
+                                <li>"Cliente satisfecho con el resultado"</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle-fill"></i> Finalizar Servicio
+                            </button>
+                            <a asp-action="Details" asp-route-id="@servicio.IdServicio" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-list-check"></i> Verificación Final</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Antes de finalizar, verifique:</h6>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="check1">
+                        <label class="form-check-label" for="check1">
+                            El servicio se realizó completamente según lo solicitado
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="check2">
+                        <label class="form-check-label" for="check2">
+                            No hay daños o rayones adicionales en el vehículo
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="check3">
+                        <label class="form-check-label" for="check3">
+                            El cliente fue notificado de que su vehículo está listo
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="check4">
+                        <label class="form-check-label" for="check4">
+                            Todas las observaciones fueron atendidas correctamente
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

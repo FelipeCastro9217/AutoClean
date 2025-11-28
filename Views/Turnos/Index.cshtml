@@ -1,0 +1,154 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model IEnumerable<AutoClean.Core.Models.Turno>
+
+@{
+    ViewData["Title"] = "Gestión de Turnos";
+}
+
+<div class="container-fluid mt-4">
+    <h2><i class="bi bi-calendar-check"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Registrar Nuevo Turno
+            </a>
+        </div>
+        <div class="col-md-6">
+            <form asp-action="Index" method="get" class="row g-2">
+                <div class="col-md-5">
+                    <select name="estado" class="form-select" onchange="this.form.submit()">
+                        <option value="">Todos los estados</option>
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En proceso">En proceso</option>
+                        <option value="Finalizado">Finalizado</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <input type="date" name="fecha" class="form-control" onchange="this.form.submit()" />
+                </div>
+                <div class="col-md-2">
+                    <a asp-action="Index" class="btn btn-secondary w-100">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Cliente</th>
+                    <th>Vehículo</th>
+                    <th>Servicio</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Empleado</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CodigoTurno</td>
+                        <td>@item.Cliente.NombreCompleto</td>
+                        <td>
+                            @item.Vehiculo.Placa<br />
+                            <small class="text-muted">@item.Vehiculo.Marca @item.Vehiculo.Modelo</small>
+                        </td>
+                        <td>@item.Servicio.TipoServicio.Nombre</td>
+                        <td>@item.FechaTurno.ToString("dd/MM/yyyy")</td>
+                        <td>@item.HoraTurno</td>
+                        <td>
+                            @if (item.Empleado != null)
+                            {
+                                <span class="badge bg-success">@item.Empleado.NombreEmpleado</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning">Sin asignar</span>
+                            }
+                        </td>
+                        <td>
+                            @switch (item.EstadoTurno)
+                            {
+                                case "Pendiente":
+                                    <span class="badge bg-warning">@item.EstadoTurno</span>
+                                    break;
+                                case "En proceso":
+                                    <span class="badge bg-info">@item.EstadoTurno</span>
+                                    break;
+                                case "Finalizado":
+                                    <span class="badge bg-success">@item.EstadoTurno</span>
+                                    break;
+                                case "Cancelado":
+                                    <span class="badge bg-danger">@item.EstadoTurno</span>
+                                    break;
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <a asp-action="Details" asp-route-id="@item.CodigoTurno" class="btn btn-sm btn-info" title="Ver Detalles">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                @if (item.CodigoEmpleado == null && item.EstadoTurno == "Pendiente")
+                                {
+                                    <a asp-action="AsignarEmpleado" asp-route-id="@item.CodigoTurno" class="btn btn-sm btn-primary" title="Asignar Empleado">
+                                        <i class="bi bi-person-plus"></i>
+                                    </a>
+                                }
+                                @if (item.EstadoTurno != "Cancelado" && item.EstadoTurno != "Finalizado")
+                                {
+                                    <a asp-action="ActualizarEstado" asp-route-id="@item.CodigoTurno" class="btn btn-sm btn-warning" title="Actualizar Estado">
+                                        <i class="bi bi-arrow-repeat"></i>
+                                    </a>
+                                }
+                                @if (item.EstadoTurno != "Cancelado" && item.EstadoTurno != "Finalizado")
+                                {
+                                    <form asp-action="Cancelar" asp-route-id="@item.CodigoTurno" method="post" style="display:inline;" onsubmit="return confirm('¿Está seguro de cancelar este turno?');">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Cancelar Turno">
+                                            <i class="bi bi-x-circle"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <i class="bi bi-info-circle"></i> No hay turnos registrados. <a asp-action="Create">Registrar el primero</a>
+        </div>
+    }
+</div>

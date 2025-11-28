@@ -1,0 +1,89 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model AutoClean.Core.Models.Turno
+
+@{
+    ViewData["Title"] = "Asignar Empleado";
+}
+
+<div class="container mt-4">
+    <h2><i class="bi bi-person-plus"></i> @ViewData["Title"]</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5><i class="bi bi-info-circle"></i> Información del Turno</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Turno #:</dt>
+                        <dd class="col-sm-8">@Model.CodigoTurno</dd>
+
+                        <dt class="col-sm-4">Cliente:</dt>
+                        <dd class="col-sm-8">@Model.Cliente.NombreCompleto</dd>
+
+                        <dt class="col-sm-4">Vehículo:</dt>
+                        <dd class="col-sm-8">@Model.Vehiculo.Placa - @Model.Vehiculo.Marca @Model.Vehiculo.Modelo</dd>
+
+                        <dt class="col-sm-4">Servicio:</dt>
+                        <dd class="col-sm-8">@Model.Servicio.TipoServicio.Nombre</dd>
+
+                        <dt class="col-sm-4">Fecha:</dt>
+                        <dd class="col-sm-8">@Model.FechaTurno.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">Hora:</dt>
+                        <dd class="col-sm-8">@Model.HoraTurno</dd>
+
+                        <dt class="col-sm-4">Estado:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-warning">@Model.EstadoTurno</span>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5><i class="bi bi-person-check"></i> Asignar Empleado</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="AsignarEmpleado" asp-route-id="@Model.CodigoTurno" method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="codigoEmpleado" class="form-label">Seleccione Empleado *</label>
+                            <select name="codigoEmpleado" id="codigoEmpleado" class="form-select" required>
+                                <option value="">-- Seleccione un empleado disponible --</option>
+                                @foreach (var item in ViewBag.Empleados)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            Solo se muestran empleados disponibles para este horario
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Confirmar Asignación
+                            </button>
+                            <a asp-action="Index" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
